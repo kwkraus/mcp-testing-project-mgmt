@@ -91,4 +91,46 @@ const navigation = [
 - Client-side navigation with `usePathname` for active states
 - Sidebar state management with custom context
 
+## Azure DevOps Integration
+
+**Work Item Comments:**
+- Use `format: "markdown"` for all Azure DevOps work item comments
+- Markdown automatically renders to HTML in the ADO UI
+- Provides cleaner source code while maintaining proper formatting
+- Example usage: `mcp_ado_wit_add_work_item_comment` with `format: "markdown"`
+
+**Spec-Kit Integration Best Practices:**
+- Add comprehensive implementation details as discussion comments
+- Include priority mappings, technical tasks, and API contracts
+- Preserve original work item fields while enriching with spec-kit data
+- Use structured markdown with clear sections and emoji headers
+
+**Comment Structure Template:**
+```markdown
+## 🎯 Spec-Kit Implementation Details
+
+### 📋 Implementation Requirements
+- **Page**: `/path/to/page`
+- **Components**: Component list
+- **Database**: Data model details
+
+### ✅ Acceptance Criteria
+1. Numbered acceptance criteria
+2. Clear success conditions
+
+### 🛠 Technical Tasks (X total)
+**Phase 1: Description**
+- Task list items
+- Clear deliverables
+
+### ⚡ Performance Targets
+- Specific metrics and timelines
+
+### 🔗 API Contract
+```json
+{
+  "example": "api contract"
+}
+```
+
 When adding new features, follow the existing patterns: create constants for data, use memoization for performance, maintain the theme system integration, and ensure mobile responsiveness.
