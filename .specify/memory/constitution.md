@@ -1,50 +1,86 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version: 0.0.0 → 1.0.0 (Initial constitution creation)
+Modified principles: N/A (initial creation)
+Added sections: All sections (initial creation)
+Removed sections: N/A
+Templates requiring updates:
+  ✅ Updated .specify/templates/plan-template.md (Constitution Check section aligned)
+  ✅ Updated .specify/templates/spec-template.md (User story requirements aligned)
+  ✅ Updated .specify/templates/tasks-template.md (Task categorization aligned)
+Follow-up TODOs: None
+-->
+
+# Modern Dashboard Template Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Component-First Architecture
+All UI features MUST be built using the established component hierarchy: UI components in `src/components/ui/` following Shadcn patterns, business logic components in `src/components/`, and page-specific components wrapping in `<DashboardLayout>`. Components MUST be compound, self-contained, and independently testable. No direct DOM manipulation outside React patterns.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+**Rationale**: Ensures consistent UI patterns, maintainability, and leverages the existing Shadcn/Radix design system investment.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Performance-First Development (NON-NEGOTIABLE)
+All code MUST prioritize performance through memoization (`React.memo()` for charts), constants-based data management (static data in `src/lib/constants.ts`), and optimized imports. Web Vitals tracking is mandatory for all pages. Performance budgets: <200ms p95 response time, <100ms LCP delta, <2MB bundle size.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: User experience depends on performance; dashboard applications require real-time responsiveness; performance regression prevention through measurement.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Type-Safety and Code Quality
+TypeScript MUST be used throughout with strict mode enabled. All components require explicit prop types. ESLint rules MUST pass (`npm run lint`), and type checking MUST pass (`npm run type-check`) before any commit. No `any` types except for third-party library compatibility with documented justification.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Prevents runtime errors, improves maintainability, enables better IDE support, and ensures long-term code quality.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Responsive and Accessible UI Consistency
+All interfaces MUST follow mobile-first responsive design with `sm/lg` breakpoints. CSS variables MUST be used for theme colors (`hsl(var(--primary))`). Dark/light mode support is mandatory via `next-themes`. WCAG 2.1 AA compliance required for all interactive elements.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale**: Ensures consistent user experience across devices and accessibility standards; leverages existing theme system investment.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Testing and Quality Assurance
+Test-first development is strongly encouraged for business logic components. All new features MUST include component tests for interactive behaviors. Integration tests required for: navigation flows, theme switching, chart data rendering, and responsive behavior. Error boundaries MUST be implemented for all client components.
+
+**Rationale**: Prevents regressions in complex UI interactions; ensures reliability of dashboard features; provides confidence for refactoring.
+
+## Security and Performance Standards
+
+### Security Requirements
+- Content Security Policy (CSP) directives MUST be configured via `src/lib/security.ts`
+- Input sanitization required for all user-provided content
+- Security headers configured in `next.config.ts`
+- No inline scripts or styles outside Next.js optimization
+- Environment-specific security configurations for production/development
+
+### Performance Benchmarks
+- Bundle analysis required for all major feature additions (`npm run build:analyze`)
+- Turbopack MUST be used in development for fast iteration
+- Chart components MUST use memoization and responsive containers
+- Font loading with `display: "swap"` and preload optimization
+- Performance observers for long tasks monitoring
+
+## Development Workflow
+
+### Code Review Requirements
+- All PRs MUST pass `npm run precommit` (lint + type-check)
+- Performance impact assessment required for features affecting charts or navigation
+- Accessibility review required for new UI components
+- Theme compatibility verification (both dark/light modes)
+- Mobile responsiveness verification on at least two breakpoints
+
+### Quality Gates
+1. **Pre-commit**: ESLint and TypeScript validation
+2. **PR Review**: Code quality, performance impact, accessibility
+3. **Integration**: Cross-browser testing, theme switching, responsive behavior
+4. **Performance**: Bundle size impact, Web Vitals regression check
+
+### Branch and Feature Management
+- Feature branches following `###-feature-name` pattern
+- Independent user story implementation per Constitution template requirements
+- Constants-first approach for new data (update `src/lib/constants.ts`)
+- Component documentation required for complex business logic
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all conflicting practices and guides all development decisions. Amendments require documentation of breaking changes, migration plan for existing code, and approval through PR process. All PRs and code reviews MUST verify compliance with these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Development complexity MUST be justified against user value. When in doubt, consult `.github/copilot-instructions.md` for runtime development guidance and established patterns.
+
+**Version**: 1.0.0 | **Ratified**: 2025-10-16 | **Last Amended**: 2025-10-16
