@@ -17,10 +17,10 @@ description: "Task list template for feature implementation"
 - Include exact file paths in descriptions
 
 ## Path Conventions
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **Dashboard App (this project)**: `src/components/ui/` (Shadcn components), `src/components/` (business logic), `src/app/` (pages), `src/lib/` (utilities/constants)
+- **Component Types**: UI components (atomic), business components (composed), page components (layouts)
+- **Data Management**: Constants in `src/lib/constants.ts`, performance utilities in `src/lib/performance.ts`
+- **Testing**: Component tests, integration tests for navigation/theme switching, performance tests
 
 <!-- 
   ============================================================================

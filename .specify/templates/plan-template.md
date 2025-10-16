@@ -31,7 +31,12 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **Component-First Architecture**: UI follows Shadcn/component hierarchy, no direct DOM manipulation
+- [ ] **Performance-First**: Memoization strategy defined, Web Vitals tracking planned, bundle impact assessed  
+- [ ] **Type-Safety**: All components have explicit TypeScript prop types, no `any` types without justification
+- [ ] **Responsive/Accessible**: Mobile-first design confirmed, theme compatibility verified, WCAG 2.1 AA compliance
+- [ ] **Testing Strategy**: Component tests planned for interactive behaviors, error boundaries included
+- [ ] **Security**: CSP configuration considered, input sanitization planned for user content
 
 ## Project Structure
 
