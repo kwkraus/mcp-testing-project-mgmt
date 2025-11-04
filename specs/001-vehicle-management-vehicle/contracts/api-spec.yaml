@@ -1,0 +1,924 @@
+openapi: 3.0.3
+info:
+  title: Vehicle Mileage Management API
+  description: API for tracking vehicle mileage with manual entry, automatic capture, and reporting
+  version: 1.0.0
+  contact:
+    name: Vehicle Management System
+    
+servers:
+  - url: /api/v1
+    description: API v1 endpoints
+
+paths:
+  /vehicles:
+    get:
+      summary: List user's vehicles
+      description: Retrieve all vehicles owned by the authenticated user
+      tags: [Vehicles]
+      responses:
+        '200':
+          description: List of user's vehicles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vehicle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          
+    post:
+      summary: Register new vehicle
+      description: Add a new vehicle to user's account
+      tags: [Vehicles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleRequest'
+      responses:
+        '201':
+          description: Vehicle created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /vehicles/{vehicleId}:
+    parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get vehicle details
+      description: Retrieve specific vehicle information
+      tags: [Vehicles]
+      responses:
+        '200':
+          description: Vehicle details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          
+    put:
+      summary: Update vehicle
+      description: Update vehicle information
+      tags: [Vehicles]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVehicleRequest'
+      responses:
+        '200':
+          description: Vehicle updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /vehicles/{vehicleId}/mileage:
+    parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get mileage history
+      description: Retrieve mileage entries for a vehicle with filtering options
+      tags: [Mileage]
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: tripPurpose
+          in: query
+          schema:
+            $ref: '#/components/schemas/TripPurpose'
+        - name: entryType
+          in: query
+          schema:
+            $ref: '#/components/schemas/EntryType'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Mileage entries with pagination
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MileageEntry'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          
+    post:
+      summary: Create mileage entry
+      description: Add new mileage reading (manual entry)
+      tags: [Mileage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMileageEntryRequest'
+      responses:
+        '201':
+          description: Mileage entry created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MileageEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /vehicles/{vehicleId}/mileage/{entryId}:
+    parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: entryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      summary: Update mileage entry
+      description: Modify existing mileage entry with audit trail
+      tags: [Mileage]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMileageEntryRequest'
+      responses:
+        '200':
+          description: Mileage entry updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MileageEntry'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          
+    delete:
+      summary: Delete mileage entry
+      description: Remove mileage entry with audit trail
+      tags: [Mileage]
+      responses:
+        '204':
+          description: Mileage entry deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /vehicles/{vehicleId}/trends:
+    parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get mileage trends
+      description: Retrieve trend analysis and visualizations
+      tags: [Analytics]
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [month, quarter, year]
+            default: year
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: month
+      responses:
+        '200':
+          description: Trend analysis data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrendAnalysis'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /reports:
+    get:
+      summary: List user's reports
+      description: Retrieve generated reports for the user
+      tags: [Reports]
+      responses:
+        '200':
+          description: List of generated reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          
+    post:
+      summary: Generate new report
+      description: Create mileage report with specified criteria
+      tags: [Reports]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportRequest'
+      responses:
+        '201':
+          description: Report generation initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /reports/{reportId}/download:
+    parameters:
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Download generated report
+      description: Download report file in requested format
+      tags: [Reports]
+      responses:
+        '200':
+          description: Report file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /devices:
+    get:
+      summary: List connected devices
+      description: Retrieve all OBD-II devices for user's vehicles
+      tags: [Devices]
+      responses:
+        '200':
+          description: List of connected devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConnectedDevice'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+          
+    post:
+      summary: Register new device
+      description: Add OBD-II device to vehicle
+      tags: [Devices]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeviceRequest'
+      responses:
+        '201':
+          description: Device registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectedDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /devices/{deviceId}/sync:
+    parameters:
+      - name: deviceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Sync device data
+      description: Manually trigger data synchronization from OBD-II device
+      tags: [Devices]
+      responses:
+        '200':
+          description: Sync initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [syncing, completed, failed]
+                  entriesCreated:
+                    type: integer
+                    minimum: 0
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /alerts:
+    get:
+      summary: Get anomaly alerts
+      description: Retrieve unresolved alerts for user
+      tags: [Alerts]
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            $ref: '#/components/schemas/AlertSeverity'
+        - name: resolved
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AnomalyAlert'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /alerts/{alertId}/resolve:
+    parameters:
+      - name: alertId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Resolve alert
+      description: Mark anomaly alert as resolved
+      tags: [Alerts]
+      responses:
+        '200':
+          description: Alert resolved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyAlert'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  schemas:
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        make:
+          type: string
+          minLength: 1
+          maxLength: 50
+        model:
+          type: string
+          minLength: 1
+          maxLength: 50
+        year:
+          type: integer
+          minimum: 1900
+          maximum: 2030
+        vin:
+          type: string
+          pattern: '^[A-HJ-NPR-Z0-9]{17}$'
+          nullable: true
+        licensePlate:
+          type: string
+          maxLength: 20
+          nullable: true
+        currentOdometer:
+          type: number
+          minimum: 0
+          maximum: 999999999
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, userId, make, model, year, currentOdometer, createdAt, updatedAt]
+
+    CreateVehicleRequest:
+      type: object
+      properties:
+        make:
+          type: string
+          minLength: 1
+          maxLength: 50
+        model:
+          type: string
+          minLength: 1
+          maxLength: 50
+        year:
+          type: integer
+          minimum: 1900
+          maximum: 2030
+        vin:
+          type: string
+          pattern: '^[A-HJ-NPR-Z0-9]{17}$'
+          nullable: true
+        licensePlate:
+          type: string
+          maxLength: 20
+          nullable: true
+        currentOdometer:
+          type: number
+          minimum: 0
+          maximum: 999999999
+      required: [make, model, year, currentOdometer]
+
+    UpdateVehicleRequest:
+      type: object
+      properties:
+        make:
+          type: string
+          minLength: 1
+          maxLength: 50
+        model:
+          type: string
+          minLength: 1
+          maxLength: 50
+        year:
+          type: integer
+          minimum: 1900
+          maximum: 2030
+        vin:
+          type: string
+          pattern: '^[A-HJ-NPR-Z0-9]{17}$'
+          nullable: true
+        licensePlate:
+          type: string
+          maxLength: 20
+          nullable: true
+
+    MileageEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        odometer:
+          type: number
+          minimum: 0
+          maximum: 999999999
+        date:
+          type: string
+          format: date
+        tripPurpose:
+          $ref: '#/components/schemas/TripPurpose'
+        entryType:
+          $ref: '#/components/schemas/EntryType'
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+        deviceId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, vehicleId, odometer, date, tripPurpose, entryType, createdAt, updatedAt]
+
+    CreateMileageEntryRequest:
+      type: object
+      properties:
+        odometer:
+          type: number
+          minimum: 0
+          maximum: 999999999
+        date:
+          type: string
+          format: date
+        tripPurpose:
+          $ref: '#/components/schemas/TripPurpose'
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+      required: [odometer, date, tripPurpose]
+
+    UpdateMileageEntryRequest:
+      type: object
+      properties:
+        odometer:
+          type: number
+          minimum: 0
+          maximum: 999999999
+        date:
+          type: string
+          format: date
+        tripPurpose:
+          $ref: '#/components/schemas/TripPurpose'
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+
+    TripPurpose:
+      type: string
+      enum: [business, personal, medical, charity]
+
+    EntryType:
+      type: string
+      enum: [manual, automatic]
+
+    ConnectedDevice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        deviceType:
+          $ref: '#/components/schemas/DeviceType'
+        identifier:
+          type: string
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        isActive:
+          type: boolean
+        lastSync:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, vehicleId, deviceType, identifier, name, isActive, createdAt, updatedAt]
+
+    CreateDeviceRequest:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+          format: uuid
+        deviceType:
+          $ref: '#/components/schemas/DeviceType'
+        identifier:
+          type: string
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required: [vehicleId, deviceType, identifier, name]
+
+    DeviceType:
+      type: string
+      enum: [obd2, connected_car, smartphone]
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        vehicleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        dateRange:
+          $ref: '#/components/schemas/DateRange'
+        tripPurposes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TripPurpose'
+        format:
+          $ref: '#/components/schemas/ExportFormat'
+        generatedAt:
+          type: string
+          format: date-time
+        downloadUrl:
+          type: string
+          format: uri
+          nullable: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, userId, vehicleIds, title, dateRange, tripPurposes, format, generatedAt]
+
+    CreateReportRequest:
+      type: object
+      properties:
+        vehicleIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        dateRange:
+          $ref: '#/components/schemas/DateRange'
+        tripPurposes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TripPurpose'
+        format:
+          $ref: '#/components/schemas/ExportFormat'
+      required: [vehicleIds, title, dateRange, format]
+
+    DateRange:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+      required: [startDate, endDate]
+
+    ExportFormat:
+      type: string
+      enum: [pdf, excel, csv]
+
+    AnomalyAlert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        vehicleId:
+          type: string
+          format: uuid
+        entryId:
+          type: string
+          format: uuid
+          nullable: true
+        alertType:
+          $ref: '#/components/schemas/AlertType'
+        severity:
+          $ref: '#/components/schemas/AlertSeverity'
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+        isResolved:
+          type: boolean
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, userId, vehicleId, alertType, severity, message, isResolved, createdAt]
+
+    AlertType:
+      type: string
+      enum: [odometer_rollback, unusual_mileage, data_conflict, device_disconnection]
+
+    AlertSeverity:
+      type: string
+      enum: [low, medium, high]
+
+    TrendAnalysis:
+      type: object
+      properties:
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
+        period:
+          type: string
+          enum: [month, quarter, year]
+        dataPoints:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              totalMileage:
+                type: number
+              businessMileage:
+                type: number
+              personalMileage:
+                type: number
+              averageDaily:
+                type: number
+            required: [date, totalMileage]
+        summary:
+          type: object
+          properties:
+            totalDistance:
+              type: number
+            businessDistance:
+              type: number
+            averagePerPeriod:
+              type: number
+            peakUsageDate:
+              type: string
+              format: date
+          required: [totalDistance, businessDistance, averagePerPeriod]
+      required: [vehicle, period, dataPoints, summary]
+
+    Pagination:
+      type: object
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+        offset:
+          type: integer
+          minimum: 0
+        hasMore:
+          type: boolean
+      required: [total, limit, offset, hasMore]
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          nullable: true
+      required: [error, message]
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+            
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+            
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Vehicles
+    description: Vehicle management operations
+  - name: Mileage
+    description: Mileage entry and tracking operations
+  - name: Analytics
+    description: Trend analysis and visualization
+  - name: Reports
+    description: Report generation and export
+  - name: Devices
+    description: OBD-II device management
+  - name: Alerts
+    description: Anomaly detection and alerts
